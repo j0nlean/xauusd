@@ -234,7 +234,7 @@ function evalPlan(plan, dir, p) {
   const out = {ref, slDist: ref != null ? Math.abs(ref - plan.sl) : null};
   if (p == null) return {...out, label: 'Waiting for price', tone: 'mute'};
   if (buy ? p <= plan.sl : p >= plan.sl) return {...out, label: 'Price is beyond the stop-loss: setup void', tone: 'down'};
-  if (buy ? p >= plan.tp1 : p <= plan.tp1) return {...out, label: 'TP1 already reached: missed, don’t chase', tone: 'warn'};
+  if (buy ? p >= plan.tp1 : p <= plan.tp1) return {...out, label: 'Price is past TP1: don’t chase. Enter only if price comes back to the entry zone.', tone: 'warn'};
   if (e.type === 'market') return {...out, label: 'Valid at current price', tone: 'up'};
   if (p >= lo && p <= hi) return {...out, label: 'Price is in the entry zone now', tone: 'up'};
   const d = p > hi ? p - hi : lo - p;
