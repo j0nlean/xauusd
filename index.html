@@ -270,7 +270,12 @@ function render() {
   $('#mainGrid').hidden = $('#scenWrap').hidden = false;
 
   const m = A.meta || {}, mv = A.market_view || {}, inv = A.invalidation || {};
-  const rp = A.risk_profiles[pr.risk] || {risk_pct: 1, max_positions: 1, entry_rule: ''};
+  const rp0 = A.risk_profiles[pr.risk] || {risk_pct: 1, max_positions: 1, entry_rule: ''};
+  // Session tailoring: scales risk and widens SL for the user's preferred session
+  const ss = (A.sessions || {})[pr.session] || {};
+  const mult = ss.risk_multiplier != null ? Number(ss.risk_multiplier) : 1, buf = Number(ss.sl_buffer || 0);
+  const rp = {...rp0, risk_pct: Math.round(rp0.risk_pct * mult * 100) / 100};
+  const adj = (plan, dir) => plan && buf ? {...plan, sl: dir === 'buy' ? plan.sl - buf : plan.sl + buf} : plan;
 
   // banners
   const b = [];
@@ -279,21 +284,21 @@ function render() {
   if (ageH != null && m.valid_hours && ageH > m.valid_hours) b.push(`<div class="banner t-warn">This analysis is ${fmt(ageH, 1)} hours old (valid for ${esc(m.valid_hours)} h). Wait for the next update before acting.</div>`);
   const invalid = price != null && ((inv.above != null && price > inv.above) || (inv.below != null && price < inv.below));
   if (invalid) b.push(`<div class="banner t-down">${esc(inv.note || 'Price is outside the range this analysis covers.')}</div>`);
-  if (m.session && pr.session && m.session !== pr.session) b.push(`<div class="banner t-gold">Written for the ${esc(m.session)} session; your preferred session is ${esc(pr.session)}.</div>`);
   $('#banners').innerHTML = b.join('');
 
   const active = invalid ? null : A.scenarios.find(s => matches(s.when, price));
 
   // my setup
-  let h = `<p class="mute sm" style="margin:0 0 6px">Your setup · ${esc(STYLES[pr.style])} · ${esc(RISKS[pr.risk])}</p>`;
+  let h = `<p class="mute sm" style="margin:0 0 6px">Your setup · ${esc(STYLES[pr.style])} · ${esc(RISKS[pr.risk])} · ${esc(pr.session)} session</p>`;
   if (price == null) h += `<h2>Waiting for a price</h2><p class="mute">Live price not available yet. You can enter a test price below.</p>`;
   else if (invalid) h += `<h2>No trade</h2><p class="mute">The analysis no longer applies at this price.</p>`;
   else if (!active) h += `<h2>No scenario matches ${fmt(price)}</h2><p class="mute">Stay flat until price moves into one of the scenarios below.</p>`;
   else {
-    const plan = active.plans && active.plans[pr.style];
-    const dir = (plan && plan.direction) || active.direction;
+    const raw = active.plans && active.plans[pr.style];
+    const dir = (raw && raw.direction) || active.direction;
+    const plan = adj(raw, dir);
     h += `<h2>${dirPill(dir)} ${esc(active.name)}</h2><p class="sm">${esc(active.summary)}</p>`;
-    if (!plan || dir === 'wait') h += `<p class="banner t-mute">No ${esc(STYLES[pr.style].toLowerCase())} trade in this scenario. Wait.</p>`;
+    if (!plan || dir === 'wait') h += `<p class="banner t-mute">This file has no ${esc(STYLES[pr.style].toLowerCase())} setup for this scenario. Check the next update.</p>`;
     else {
       const st = evalPlan(plan, dir, price);
       const z = sizing(st.slDist, rp.risk_pct, st.ref);
@@ -316,6 +321,7 @@ function render() {
         <dt>Margin needed (approx.)</dt><dd class="num">${money(z.margin)}${z.margin > z.eqUSD * 0.5 ? ' <span class="t-warn">· over half your equity</span>' : ''}</dd>
         <dt>Timeframe</dt><dd>${esc(plan.timeframe)}</dd>
       </dl>`}
+      ${ss.focus ? `<div class="banner t-gold sm" style="font-weight:400"><b>Your ${esc(pr.session)} session</b>${ss.volatility ? ' · ' + esc(ss.volatility) + ' volatility' : ''}${mult !== 1 ? ' · risk ×' + esc(mult) : ''}${buf ? ' · SL widened ' + esc(buf) + ' pts' : ''}<br>${esc(ss.focus)}</div>` : ''}
       <p class="sm"><b>Your entry rule:</b> ${esc(rp.entry_rule)} Max ${esc(rp.max_positions)} open position(s).</p>
       ${plan.notes ? `<p class="sm mute">${esc(plan.notes)}</p>` : ''}`;
     }
@@ -339,12 +345,12 @@ function render() {
   // all scenarios
   $('#scenSub').textContent = `· showing the ${STYLES[pr.style].toLowerCase()} plan`;
   $('#scen').innerHTML = A.scenarios.map(s => {
-    const plan = s.plans && s.plans[pr.style], dir = (plan && plan.direction) || s.direction;
+    const raw = s.plans && s.plans[pr.style], dir = (raw && raw.direction) || s.direction, plan = adj(raw, dir);
     const on = active && active.id === s.id;
     return `<div class="card ${active ? (on ? 'on' : 'off') : ''}">
       <p class="sm t-gold" style="margin:0 0 4px;font-weight:700">${on ? 'Active now · ' : ''}${esc(whenText(s.when))}</p>
       <h3>${dirPill(dir)} ${esc(s.name)}</h3>
-      ${plan && dir !== 'wait' ? `<dl class="kv sm"><dt>Entry</dt><dd class="num">${esc(entryText(plan.entry))}</dd><dt>SL</dt><dd class="num">${fmt(plan.sl)}</dd><dt>TP</dt><dd class="num">${fmt(plan.tp1)}${plan.tp2 != null ? ' / ' + fmt(plan.tp2) : ''}</dd></dl>` : `<p class="sm mute">No ${esc(STYLES[pr.style].toLowerCase())} trade. Wait.</p>`}
+      ${plan && dir !== 'wait' ? `<dl class="kv sm"><dt>Entry</dt><dd class="num">${esc(entryText(plan.entry))}</dd><dt>SL</dt><dd class="num">${fmt(plan.sl)}</dd><dt>TP</dt><dd class="num">${fmt(plan.tp1)}${plan.tp2 != null ? ' / ' + fmt(plan.tp2) : ''}</dd></dl>` : `<p class="sm mute">No ${esc(STYLES[pr.style].toLowerCase())} setup in this file.</p>`}
     </div>`;
   }).join('');
 }

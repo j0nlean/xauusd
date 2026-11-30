@@ -4,13 +4,21 @@
     "session": "London",
     "price_at_writing": 3675.2,
     "valid_hours": 8,
-    "author": "Claude, based on spot price and news as of 30 Nov 2026, 19:15 WIB. Not a live trading signal."
+    "author": "Claude, based on spot price and news as of 30 Nov 2026, 19:15 WIB. Covers all sessions; your session adjusts risk and SL. Not a live trading signal."
   },
   "market_view": {
     "bias": "neutral",
     "summary": "Gold rebounded about 7% from the 25 Nov low near 3,427 and closed last week around 3,653, its first weekly gain in three weeks. In the Asian session today it briefly broke above 3,700 (about 3,704) but could not hold, and now trades near 3,675. The bigger picture is still bearish: gold is down about 5.4% in November, with a firm dollar and a Fed rate hike on 9 Dec almost fully priced in. Short term, price is in a 3,650–3,705 range. A break of either side sets the next move, and Friday's US jobs report is the main event of the week.",
-    "resistance": [3705, 3742, 3800],
-    "support": [3653, 3606, 3567],
+    "resistance": [
+      3705,
+      3742,
+      3800
+    ],
+    "support": [
+      3653,
+      3606,
+      3567
+    ],
     "news": [
       "Tue 1 Dec, around 22:00 WIB: US ISM Manufacturing PMI",
       "Fri 4 Dec, 20:30 WIB: US November jobs report (main event this week)",
@@ -27,42 +35,185 @@
       "id": "A",
       "name": "Bullish breakout above 3,705",
       "direction": "buy",
-      "when": { "above": 3705 },
+      "when": {
+        "above": 3705
+      },
       "summary": "A clean break of the 3,703–3,705 pivot that rejected price in Asia today. Buy the retest of the broken level, targeting 3,742 and then 3,800.",
       "plans": {
-        "scalp":    { "timeframe": "M5–M15", "entry": { "type": "zone", "from": 3705, "to": 3710 }, "sl": 3697, "tp1": 3718, "tp2": 3728, "notes": "Take half at TP1 and move SL to entry. Avoid entries in the 30 minutes before US data." },
-        "intraday": { "timeframe": "M30–H1", "entry": { "type": "zone", "from": 3703, "to": 3712 }, "sl": 3688, "tp1": 3742, "tp2": 3760, "notes": "Needs an M30 close above 3,705 first. Close or reduce before Friday's jobs report." },
-        "swing":    { "timeframe": "H4–D1",  "entry": { "type": "zone", "from": 3700, "to": 3712 }, "sl": 3665, "tp1": 3742, "tp2": 3800, "notes": "Counter-trend against the hawkish Fed backdrop. Only enter after an H4 close above 3,705, and use reduced size into Friday's jobs report and the 9 Dec Fed meeting." }
+        "scalp": {
+          "timeframe": "M5–M15",
+          "entry": {
+            "type": "zone",
+            "from": 3705,
+            "to": 3710
+          },
+          "sl": 3697,
+          "tp1": 3718,
+          "tp2": 3728,
+          "notes": "Take half at TP1 and move SL to entry. Avoid entries in the 30 minutes before US data."
+        },
+        "intraday": {
+          "timeframe": "M30–H1",
+          "entry": {
+            "type": "zone",
+            "from": 3703,
+            "to": 3712
+          },
+          "sl": 3688,
+          "tp1": 3742,
+          "tp2": 3760,
+          "notes": "Needs an M30 close above 3,705 first. Close or reduce before Friday's jobs report."
+        },
+        "swing": {
+          "timeframe": "H4–D1",
+          "entry": {
+            "type": "zone",
+            "from": 3700,
+            "to": 3712
+          },
+          "sl": 3665,
+          "tp1": 3742,
+          "tp2": 3800,
+          "notes": "Counter-trend against the hawkish Fed backdrop. Only enter after an H4 close above 3,705, and use reduced size into Friday's jobs report and the 9 Dec Fed meeting."
+        }
       }
     },
     {
       "id": "B",
       "name": "Range 3,650–3,705",
       "direction": "wait",
-      "when": { "between": [3650, 3705] },
-      "summary": "Price is between the 3,653 support (last Friday's close) and the 3,705 pivot. Larger timeframes wait for a break. Scalpers can buy the range floor.",
+      "when": {
+        "between": [
+          3650,
+          3705
+        ]
+      },
+      "summary": "Price is between the 3,653 support (last Friday's close) and the 3,705 pivot. Short timeframes buy the range floor; swing traders sell the top, in line with the bigger downtrend.",
       "plans": {
-        "scalp":    { "direction": "buy", "timeframe": "M5–M15", "entry": { "type": "zone", "from": 3653, "to": 3660 }, "sl": 3644, "tp1": 3680, "tp2": 3695, "notes": "Range trade only. Cancel if an M15 candle closes below 3,650." },
-        "intraday": null,
-        "swing":    null
+        "scalp": {
+          "direction": "buy",
+          "timeframe": "M5–M15",
+          "entry": {
+            "type": "zone",
+            "from": 3653,
+            "to": 3660
+          },
+          "sl": 3644,
+          "tp1": 3680,
+          "tp2": 3695,
+          "notes": "Range trade only. Cancel if an M15 candle closes below 3,650."
+        },
+        "intraday": {
+          "direction": "buy",
+          "timeframe": "M30–H1",
+          "entry": {
+            "type": "zone",
+            "from": 3653,
+            "to": 3662
+          },
+          "sl": 3640,
+          "tp1": 3690,
+          "tp2": 3703,
+          "notes": "Range trade. Cancel if an H1 candle closes below 3,650. Close before Friday's jobs report."
+        },
+        "swing": {
+          "direction": "sell",
+          "timeframe": "H4–D1",
+          "entry": {
+            "type": "zone",
+            "from": 3695,
+            "to": 3705
+          },
+          "sl": 3722,
+          "tp1": 3653,
+          "tp2": 3606,
+          "notes": "Sell the top of the range, in line with the November downtrend and Fed-hike pricing. Cancel if H4 closes above 3,705 (scenario A takes over)."
+        }
       }
     },
     {
       "id": "C",
       "name": "Bearish breakdown below 3,650",
       "direction": "sell",
-      "when": { "below": 3650 },
+      "when": {
+        "below": 3650
+      },
       "summary": "Losing last Friday's 3,653 close resumes the November downtrend. Sell the pullback into the broken level, targeting 3,606 and then 3,567.",
       "plans": {
-        "scalp":    { "timeframe": "M5–M15", "entry": { "type": "zone", "from": 3646, "to": 3651 }, "sl": 3658, "tp1": 3635, "tp2": 3620, "notes": "Take half at TP1 and move SL to entry." },
-        "intraday": { "timeframe": "M30–H1", "entry": { "type": "zone", "from": 3645, "to": 3653 }, "sl": 3668, "tp1": 3606, "tp2": 3575, "notes": "With-trend setup. Close or reduce before Friday's jobs report." },
-        "swing":    { "timeframe": "H4–D1",  "entry": { "type": "zone", "from": 3645, "to": 3655 }, "sl": 3705, "tp1": 3567, "tp2": 3500, "notes": "Only if H4 closes below 3,650. In line with the Fed-hike trend; 3,500 is the major weekly support." }
+        "scalp": {
+          "timeframe": "M5–M15",
+          "entry": {
+            "type": "zone",
+            "from": 3646,
+            "to": 3651
+          },
+          "sl": 3658,
+          "tp1": 3635,
+          "tp2": 3620,
+          "notes": "Take half at TP1 and move SL to entry."
+        },
+        "intraday": {
+          "timeframe": "M30–H1",
+          "entry": {
+            "type": "zone",
+            "from": 3645,
+            "to": 3653
+          },
+          "sl": 3668,
+          "tp1": 3606,
+          "tp2": 3575,
+          "notes": "With-trend setup. Close or reduce before Friday's jobs report."
+        },
+        "swing": {
+          "timeframe": "H4–D1",
+          "entry": {
+            "type": "zone",
+            "from": 3645,
+            "to": 3655
+          },
+          "sl": 3705,
+          "tp1": 3567,
+          "tp2": 3500,
+          "notes": "Only if H4 closes below 3,650. In line with the Fed-hike trend; 3,500 is the major weekly support."
+        }
       }
     }
   ],
   "risk_profiles": {
-    "conservative": { "risk_pct": 0.5, "max_positions": 1, "entry_rule": "Enter only after an M15 candle closes inside the entry zone in the trade's direction. Skip range trades, and don't hold positions through Friday's jobs report (20:30 WIB)." },
-    "moderate":     { "risk_pct": 1.0, "max_positions": 2, "entry_rule": "Place a limit order inside the entry zone. Halve your size for anything held through Friday's jobs report." },
-    "aggressive":   { "risk_pct": 2.0, "max_positions": 3, "entry_rule": "Enter at the near edge of the zone. You may add a second entry at the far edge with the same SL." }
+    "conservative": {
+      "risk_pct": 0.5,
+      "max_positions": 1,
+      "entry_rule": "Enter only after an M15 candle closes inside the entry zone in the trade's direction. Skip range trades, and don't hold positions through Friday's jobs report (20:30 WIB)."
+    },
+    "moderate": {
+      "risk_pct": 1.0,
+      "max_positions": 2,
+      "entry_rule": "Place a limit order inside the entry zone. Halve your size for anything held through Friday's jobs report."
+    },
+    "aggressive": {
+      "risk_pct": 2.0,
+      "max_positions": 3,
+      "entry_rule": "Enter at the near edge of the zone. You may add a second entry at the far edge with the same SL."
+    }
+  },
+  "sessions": {
+    "Asia": {
+      "volatility": "low",
+      "risk_multiplier": 1,
+      "sl_buffer": 0,
+      "focus": "Asia (07:00–15:00 WIB) tends to range. Range edges at 3,653 and 3,705 are more likely to hold, and today's Asian push above 3,700 already failed once, so treat breakouts during Asia with suspicion."
+    },
+    "London": {
+      "volatility": "medium",
+      "risk_multiplier": 1,
+      "sl_buffer": 2,
+      "focus": "London (14:00–23:00 WIB) often sets the day's direction. A break of 3,650 or 3,705 during London is more reliable than one during Asia. SL is widened slightly for the extra volatility."
+    },
+    "New York": {
+      "volatility": "high",
+      "risk_multiplier": 0.75,
+      "sl_buffer": 4,
+      "focus": "New York (19:30–04:00 WIB) carries the US data this week: ISM on Tuesday around 22:00 WIB and the jobs report on Friday at 20:30 WIB. Expect fast spikes around releases, so risk is scaled down and SL widened. Don't enter in the 30 minutes before a release."
+    }
   }
 }
