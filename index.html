@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XAUUSD Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f1e8,#12110e);--panel:light-dark(#fffdf8,#1c1a15);--ink:light-dark(#1d1a14,#efe9dc);
+--mute:light-dark(#6b6457,#a59d8c);--line:light-dark(#e3dccd,#302c23);--gold:light-dark(#9a6f00,#d9a93a);
+--goldsoft:light-dark(#f3e7c6,#352c18);--up:light-dark(#17803f,#45c27a);--down:light-dark(#b3261e,#ff7a6e);--warn:light-dark(#b36200,#f0a040)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+header{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;padding:18px max(4vw,16px);background:var(--goldsoft);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.01em}.brand span{color:var(--gold)}
+.px{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.px b{font-size:clamp(30px,6vw,44px);line-height:1;font-weight:800}
+.px small{color:var(--mute);font-size:13px}
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 80px;display:grid;gap:20px}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+h1,h2,h3{margin:0 0 10px;line-height:1.15}h1{font-size:30px}h2{font-size:22px}h3{font-size:17px}
+.mute{color:var(--mute)}.sm{font-size:14px}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;border:1px solid currentColor}
+.t-up{color:var(--up)}.t-down{color:var(--down)}.t-warn{color:var(--warn)}.t-gold{color:var(--gold)}.t-mute{color:var(--mute)}
+.banner{border-radius:12px;padding:12px 16px;font-weight:600;border:1px solid currentColor;background:var(--panel)}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.levels div{border:1px solid var(--line);border-radius:10px;padding:10px}
+.levels span{display:block;font-size:13px;color:var(--mute)}.levels b{font-size:20px}
+.lot{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:baseline;padding:16px;border-radius:12px;background:var(--goldsoft);margin:14px 0}
+.lot b{font-size:clamp(32px,7vw,48px);line-height:1;font-weight:800}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:15px}.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:right}
+.scen{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.scen .card.off{opacity:.55}.scen .card.on{border:2px solid var(--gold)}
+ul{margin:6px 0 0;padding-left:20px}
+form{max-width:720px;display:grid;gap:18px}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));background:var(--panel)}
+legend{font-weight:800;padding:0 6px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid var(--gold);background:var(--gold);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row input{width:140px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.flash{animation:fl .8s ease}@keyframes fl{from{background:var(--goldsoft)}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">XAU<span>USD</span> Desk</div>
+  <div class="px"><b class="num" id="px">—</b><small id="pxsrc">Loading live price…</small></div>
+</header>
+
+<main>
+  <!-- ===== Setup / edit profile ===== -->
+  <section id="setup" hidden>
+    <h1 id="setupTitle">Set up your profile</h1>
+    <p class="mute">The analysis is tailored to these details. They are saved only in this browser.</p>
+    <form id="pf">
+      <fieldset><legend>Profile</legend>
+        <label>Name<input id="f_name" required autocomplete="name"></label>
+        <label>Broker<input id="f_broker" placeholder="e.g. MaxRich"></label>
+        <label>Account currency<select id="f_currency"><option value="USD">USD</option><option value="IDR">IDR (fixed rate)</option></select></label>
+        <label id="rateWrap">Fixed rate (IDR per USD)<input id="f_rate" type="number" min="1" step="1" value="10000"></label>
+        <label>Equity<input id="f_equity" type="number" min="0" step="any" required></label>
+        <label>Leverage (1:x)<input id="f_leverage" type="number" min="1" step="1" value="100"></label>
+        <label>Contract size (oz per lot)<input id="f_contract" type="number" min="1" step="any" value="100"></label>
+        <label>Minimum lot<input id="f_minlot" type="number" min="0.001" step="any" value="0.01"></label>
+      </fieldset>
+      <fieldset><legend>Preferences</legend>
+        <label>Risk appetite<select id="f_risk"><option value="conservative">Conservative</option><option value="moderate" selected>Moderate</option><option value="aggressive">Aggressive</option></select></label>
+        <label>Trading style<select id="f_style"><option value="scalp">Scalping</option><option value="intraday" selected>Intraday</option><option value="swing">Swing</option></select></label>
+        <label>Preferred session<select id="f_session"><option>Asia</option><option selected>London</option><option>New York</option></select></label>
+      </fieldset>
+      <div class="row"><button type="submit">Save and see my analysis</button><button type="button" class="ghost" id="cancelEdit" hidden>Cancel</button></div>
+    </form>
+  </section>
+
+  <!-- ===== Dashboard ===== -->
+  <section id="dash" hidden>
+    <div id="banners" style="display:grid;gap:10px"></div>
+
+    <div class="card" id="nofile" hidden>
+      <h3>No analysis loaded</h3>
+      <p class="mute sm">analysis.json could not be loaded (this happens when you open the file directly from your computer). Load it manually to test:</p>
+      <input type="file" id="fileIn" accept=".json,application/json">
+    </div>
+
+    <div class="grid" id="mainGrid" hidden>
+      <div class="card" id="mine"></div>
+      <div class="card" id="market"></div>
+    </div>
+
+    <div id="scenWrap" hidden>
+      <h2 style="margin-top:8px">All scenarios <span class="mute sm" id="scenSub"></span></h2>
+      <div class="scen" id="scen"></div>
+    </div>
+
+    <div class="card">
+      <h3>Price controls</h3>
+      <p class="mute sm">Live spot price refreshes every 45 seconds. Enter a test price to see how the analysis reacts.</p>
+      <div class="row">
+        <input id="testPx" type="number" step="any" placeholder="Test price" aria-label="Test price">
+        <button type="button" id="useTest">Use test price</button>
+        <button type="button" class="ghost" id="useLive">Back to live</button>
+      </div>
+    </div>
+
+    <div class="card row" style="justify-content:space-between">
+      <div class="sm" id="profSum"></div>
+      <button type="button" class="ghost" id="editBtn">Edit profile</button>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (n, d = 2) => Number(n).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+const KEY = 'xau_profile_v1';
+const STYLES = {scalp: 'Scalping', intraday: 'Intraday', swing: 'Swing'};
+const RISKS = {conservative: 'Conservative', moderate: 'Moderate', aggressive: 'Aggressive'};
+const FIELDS = ['name','broker','currency','rate','equity','leverage','contract','minlot','risk','style','session'];
+const NUMS = ['rate','equity','leverage','contract','minlot'];
+
+let profile = null, A = null, price = null, priceAt = null, mode = 'live', liveOk = false;
+try { profile = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+
+/* ---------- profile form ---------- */
+function fillForm() {
+  if (!profile) return;
+  for (const f of FIELDS) if (profile[f] != null) $('#f_' + f).value = profile[f];
+}
+function toggleRate() { $('#rateWrap').hidden = $('#f_currency').value !== 'IDR'; }
+$('#f_currency').addEventListener('change', toggleRate);
+$('#pf').addEventListener('submit', e => {
+  e.preventDefault();
+  const p = {};
+  for (const f of FIELDS) { const v = $('#f_' + f).value.trim(); p[f] = NUMS.includes(f) ? Number(v) : v; }
+  profile = p;
+  try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {}
+  show('dash');
+});
+$('#editBtn').addEventListener('click', () => show('setup'));
+$('#cancelEdit').addEventListener('click', () => show('dash'));
+
+function show(view) {
+  $('#setup').hidden = view !== 'setup';
+  $('#dash').hidden = view !== 'dash';
+  if (view === 'setup') {
+    fillForm(); toggleRate();
+    $('#setupTitle').textContent = profile ? 'Edit your profile' : 'Set up your profile';
+    $('#cancelEdit').hidden = !profile;
+  } else render();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- analysis file ---------- */
+async function loadAnalysis() {
+  try {
+    const r = await fetch('analysis.json?t=' + Date.now(), {cache: 'no-store'});
+    if (!r.ok) throw new Error(r.status);
+    setAnalysis(await r.json());
+  } catch (e) { $('#nofile').hidden = false; render(); }
+}
+function setAnalysis(j) {
+  if (!j || !Array.isArray(j.scenarios) || !j.risk_profiles) { alertBanner('The analysis file is missing "scenarios" or "risk_profiles".'); return; }
+  A = j; $('#nofile').hidden = true; render();
+}
+$('#fileIn').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { try { setAnalysis(JSON.parse(rd.result)); } catch (err) { alertBanner('That file is not valid JSON.'); } };
+  rd.readAsText(f);
+});
+function alertBanner(msg) { $('#banners').innerHTML = `<div class="banner t-down">${esc(msg)}</div>`; }
+
+/* ---------- live price ---------- */
+async function fetchPrice() {
+  if (mode !== 'live') return;
+  try {
+    const r = await fetch('https://xaus.com/api/v1/spot', {cache: 'no-store'});
+    const d = await r.json();
+    const p = Number(d.spot_usd_oz ?? (d.xau && d.xau.price) ?? d.price);
+    if (!isFinite(p) || p <= 0) throw new Error('bad price');
+    price = p; priceAt = new Date(); liveOk = true;
+  } catch (e) { liveOk = false; }
+  render();
+}
+$('#useTest').addEventListener('click', () => {
+  const v = Number($('#testPx').value);
+  if (!isFinite(v) || v <= 0) return;
+  mode = 'test'; price = v; priceAt = new Date(); render();
+});
+$('#useLive').addEventListener('click', () => { mode = 'live'; fetchPrice(); });
+
+/* ---------- logic ---------- */
+function matches(w, p) {
+  if (!w || p == null) return false;
+  if (w.between) { const [a, b] = w.between; return p >= Math.min(a, b) && p <= Math.max(a, b); }
+  if (w.above != null && w.below != null) return p > w.above && p < w.below;
+  if (w.above != null) return p > w.above;
+  if (w.below != null) return p < w.below;
+  return false;
+}
+function whenText(w) {
+  if (!w) return '';
+  if (w.between) return `Price ${fmt(Math.min(...w.between))} – ${fmt(Math.max(...w.between))}`;
+  if (w.above != null && w.below != null) return `Price ${fmt(w.above)} – ${fmt(w.below)}`;
+  if (w.above != null) return `Price above ${fmt(w.above)}`;
+  if (w.below != null) return `Price below ${fmt(w.below)}`;
+  return '';
+}
+function entryText(e) {
+  if (!e || e.type === 'market') return 'At market';
+  if (e.type === 'zone') return `${fmt(Math.min(e.from, e.to))} – ${fmt(Math.max(e.from, e.to))}`;
+  return fmt(e.price);
+}
+// Status of one plan against the current price. Sizing uses the zone edge farthest from SL (smaller, safer lot).
+function evalPlan(plan, dir, p) {
+  const buy = dir === 'buy', e = plan.entry || {type: 'market'};
+  let lo = null, hi = null;
+  if (e.type === 'zone') { lo = Math.min(e.from, e.to); hi = Math.max(e.from, e.to); }
+  else if (e.type !== 'market') { lo = hi = Number(e.price); }
+  const ref = e.type === 'market' ? p : (buy ? hi : lo);
+  const out = {ref, slDist: ref != null ? Math.abs(ref - plan.sl) : null};
+  if (p == null) return {...out, label: 'Waiting for price', tone: 'mute'};
+  if (buy ? p <= plan.sl : p >= plan.sl) return {...out, label: 'Price is beyond the stop-loss: setup void', tone: 'down'};
+  if (buy ? p >= plan.tp1 : p <= plan.tp1) return {...out, label: 'TP1 already reached: missed, don’t chase', tone: 'warn'};
+  if (e.type === 'market') return {...out, label: 'Valid at current price', tone: 'up'};
+  if (p >= lo && p <= hi) return {...out, label: 'Price is in the entry zone now', tone: 'up'};
+  const d = p > hi ? p - hi : lo - p;
+  return {...out, label: `Waiting: ${fmt(d)} away from entry`, tone: 'gold'};
+}
+function sizing(slDist, riskPct, entry) {
+  const pr = profile, rate = pr.currency === 'IDR' ? (pr.rate || 10000) : 1;
+  const eqUSD = (pr.equity || 0) / rate, riskUSD = eqUSD * riskPct / 100;
+  const cs = pr.contract || 100, min = pr.minlot || 0.01;
+  const raw = slDist > 0 ? riskUSD / (slDist * cs) : 0;
+  const lot = Math.floor(raw / min + 1e-9) * min;
+  return {lot, raw, riskUSD, actualRisk: lot * slDist * cs, cs,
+          margin: entry ? lot * cs * entry / (pr.leverage || 100) : 0, eqUSD, tooSmall: lot < min};
+}
+function money(usd) {
+  return profile.currency === 'IDR' ? 'Rp ' + fmt(usd * (profile.rate || 10000), 0) : '$' + fmt(usd);
+}
+const dirPill = d => d === 'buy' ? '<span class="pill t-up">BUY</span>' : d === 'sell' ? '<span class="pill t-down">SELL</span>' : '<span class="pill t-mute">WAIT</span>';
+
+/* ---------- render ---------- */
+function render() {
+  // header price
+  if (price != null) {
+    $('#px').textContent = fmt(price);
+    $('#pxsrc').textContent = mode === 'test' ? 'Test price (not live)'
+      : (liveOk ? 'Live spot · ' + priceAt.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', second: '2-digit'}) : 'Live feed unavailable · last known price');
+  } else $('#pxsrc').textContent = liveOk ? 'Loading…' : 'Live feed unavailable. Enter a test price below.';
+  if (!profile || $('#dash').hidden) return;
+
+  const pr = profile;
+  $('#profSum').innerHTML = `<b>${esc(pr.name)}</b> · ${esc(pr.broker || 'No broker')} · Equity ${pr.currency === 'IDR' ? 'Rp ' + fmt(pr.equity, 0) : '$' + fmt(pr.equity)} · 1:${esc(pr.leverage)} · ${esc(RISKS[pr.risk])} · ${esc(STYLES[pr.style])}`;
+  if (!A) { $('#mainGrid').hidden = $('#scenWrap').hidden = true; return; }
+  $('#mainGrid').hidden = $('#scenWrap').hidden = false;
+
+  const m = A.meta || {}, mv = A.market_view || {}, inv = A.invalidation || {};
+  const rp = A.risk_profiles[pr.risk] || {risk_pct: 1, max_positions: 1, entry_rule: ''};
+
+  // banners
+  const b = [];
+  const upd = m.updated_at ? new Date(m.updated_at) : null;
+  const ageH = upd ? (Date.now() - upd) / 36e5 : null;
+  if (ageH != null && m.valid_hours && ageH > m.valid_hours) b.push(`<div class="banner t-warn">This analysis is ${fmt(ageH, 1)} hours old (valid for ${esc(m.valid_hours)} h). Wait for the next update before acting.</div>`);
+  const invalid = price != null && ((inv.above != null && price > inv.above) || (inv.below != null && price < inv.below));
+  if (invalid) b.push(`<div class="banner t-down">${esc(inv.note || 'Price is outside the range this analysis covers.')}</div>`);
+  if (m.session && pr.session && m.session !== pr.session) b.push(`<div class="banner t-gold">Written for the ${esc(m.session)} session; your preferred session is ${esc(pr.session)}.</div>`);
+  $('#banners').innerHTML = b.join('');
+
+  const active = invalid ? null : A.scenarios.find(s => matches(s.when, price));
+
+  // my setup
+  let h = `<p class="mute sm" style="margin:0 0 6px">Your setup · ${esc(STYLES[pr.style])} · ${esc(RISKS[pr.risk])}</p>`;
+  if (price == null) h += `<h2>Waiting for a price</h2><p class="mute">Live price not available yet. You can enter a test price below.</p>`;
+  else if (invalid) h += `<h2>No trade</h2><p class="mute">The analysis no longer applies at this price.</p>`;
+  else if (!active) h += `<h2>No scenario matches ${fmt(price)}</h2><p class="mute">Stay flat until price moves into one of the scenarios below.</p>`;
+  else {
+    const plan = active.plans && active.plans[pr.style];
+    const dir = (plan && plan.direction) || active.direction;
+    h += `<h2>${dirPill(dir)} ${esc(active.name)}</h2><p class="sm">${esc(active.summary)}</p>`;
+    if (!plan || dir === 'wait') h += `<p class="banner t-mute">No ${esc(STYLES[pr.style].toLowerCase())} trade in this scenario. Wait.</p>`;
+    else {
+      const st = evalPlan(plan, dir, price);
+      const z = sizing(st.slDist, rp.risk_pct, st.ref);
+      const rw1 = z.lot * Math.abs(plan.tp1 - st.ref) * z.cs, rw2 = plan.tp2 != null ? z.lot * Math.abs(plan.tp2 - st.ref) * z.cs : null;
+      h += `<p class="t-${st.tone}" style="font-weight:700;margin:8px 0">${esc(st.label)}</p>
+      <div class="levels">
+        <div><span>Entry</span><b class="num">${esc(entryText(plan.entry))}</b></div>
+        <div><span>Stop-loss</span><b class="num t-down">${fmt(plan.sl)}</b></div>
+        <div><span>TP1 / TP2</span><b class="num t-up">${fmt(plan.tp1)}${plan.tp2 != null ? ' / ' + fmt(plan.tp2) : ''}</b></div>
+      </div>
+      <div class="lot flash">
+        <div><span class="mute sm">Suggested lot</span><br><b class="num">${z.tooSmall ? '—' : fmt(z.lot, 2)}</b></div>
+        <div class="sm">Risk ${esc(rp.risk_pct)}% = <b class="num">${money(z.riskUSD)}</b><br>SL distance <span class="num">${fmt(st.slDist)}</span></div>
+      </div>
+      ${z.tooSmall ? `<p class="banner t-warn">Your equity is too small for this setup at ${esc(rp.risk_pct)}% risk: the minimum ${fmt(pr.minlot, 2)} lot would risk ${money(pr.minlot * st.slDist * z.cs)}. Skip it or use a tighter style.</p>` : `
+      <dl class="kv">
+        <dt>Actual risk at SL</dt><dd class="num t-down">−${money(z.actualRisk)}</dd>
+        <dt>Profit at TP1</dt><dd class="num t-up">+${money(rw1)}</dd>
+        ${rw2 != null ? `<dt>Profit at TP2</dt><dd class="num t-up">+${money(rw2)}</dd>` : ''}
+        <dt>Margin needed (approx.)</dt><dd class="num">${money(z.margin)}${z.margin > z.eqUSD * 0.5 ? ' <span class="t-warn">· over half your equity</span>' : ''}</dd>
+        <dt>Timeframe</dt><dd>${esc(plan.timeframe)}</dd>
+      </dl>`}
+      <p class="sm"><b>Your entry rule:</b> ${esc(rp.entry_rule)} Max ${esc(rp.max_positions)} open position(s).</p>
+      ${plan.notes ? `<p class="sm mute">${esc(plan.notes)}</p>` : ''}`;
+    }
+  }
+  $('#mine').innerHTML = h;
+
+  // market view
+  const chg = price != null && m.price_at_writing ? price - m.price_at_writing : null;
+  $('#market').innerHTML = `<p class="mute sm" style="margin:0 0 6px">Market view · ${upd ? esc(upd.toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'})) : ''} · ${esc(m.session || '')}</p>
+    <h2>Bias: <span class="${mv.bias === 'bullish' ? 't-up' : mv.bias === 'bearish' ? 't-down' : 't-mute'}">${esc(mv.bias || '—')}</span></h2>
+    <p class="sm">${esc(mv.summary)}</p>
+    <dl class="kv">
+      <dt>Price when written</dt><dd class="num">${m.price_at_writing != null ? fmt(m.price_at_writing) : '—'}</dd>
+      ${chg != null ? `<dt>Move since</dt><dd class="num ${chg >= 0 ? 't-up' : 't-down'}">${chg >= 0 ? '+' : ''}${fmt(chg)}</dd>` : ''}
+      <dt>Resistance</dt><dd class="num">${(mv.resistance || []).map(x => fmt(x)).join(' · ')}</dd>
+      <dt>Support</dt><dd class="num">${(mv.support || []).map(x => fmt(x)).join(' · ')}</dd>
+    </dl>
+    ${(mv.news || []).length ? `<h3 style="margin-top:14px">News to watch</h3><ul class="sm">${mv.news.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+    <p class="mute sm">${esc(m.author || '')}</p>`;
+
+  // all scenarios
+  $('#scenSub').textContent = `· showing the ${STYLES[pr.style].toLowerCase()} plan`;
+  $('#scen').innerHTML = A.scenarios.map(s => {
+    const plan = s.plans && s.plans[pr.style], dir = (plan && plan.direction) || s.direction;
+    const on = active && active.id === s.id;
+    return `<div class="card ${active ? (on ? 'on' : 'off') : ''}">
+      <p class="sm t-gold" style="margin:0 0 4px;font-weight:700">${on ? 'Active now · ' : ''}${esc(whenText(s.when))}</p>
+      <h3>${dirPill(dir)} ${esc(s.name)}</h3>
+      ${plan && dir !== 'wait' ? `<dl class="kv sm"><dt>Entry</dt><dd class="num">${esc(entryText(plan.entry))}</dd><dt>SL</dt><dd class="num">${fmt(plan.sl)}</dd><dt>TP</dt><dd class="num">${fmt(plan.tp1)}${plan.tp2 != null ? ' / ' + fmt(plan.tp2) : ''}</dd></dl>` : `<p class="sm mute">No ${esc(STYLES[pr.style].toLowerCase())} trade. Wait.</p>`}
+    </div>`;
+  }).join('');
+}
+
+/* ---------- start ---------- */
+show(profile ? 'dash' : 'setup');
+loadAnalysis();
+fetchPrice();
+setInterval(fetchPrice, 45000);
+setInterval(render, 60000); // refresh staleness checks
+}
+</script>
+
+<!-- ===== tawk.to: paste your widget code below this line (Administration → Chat Widget) ===== -->
+
+</body>
+</html>
