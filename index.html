@@ -26,6 +26,10 @@ main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 80px;display:grid
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
 h1,h2,h3{margin:0 0 10px;line-height:1.15}h1{font-size:30px}h2{font-size:22px}h3{font-size:17px}
 .mute{color:var(--mute)}.sm{font-size:14px}
+.action{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:14px 18px;border-radius:12px;margin:10px 0 12px;color:#fff}
+.action b{font-size:clamp(30px,6vw,40px);line-height:1;font-weight:800;letter-spacing:.02em}
+.action span{font-size:15px;font-weight:600}
+.a-buy{background:var(--up)}.a-sell{background:var(--down)}.a-none{background:var(--mute)}
 .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;border:1px solid currentColor}
 .t-up{color:var(--up)}.t-down{color:var(--down)}.t-warn{color:var(--warn)}.t-gold{color:var(--gold)}.t-mute{color:var(--mute)}
 .banner{border-radius:12px;padding:12px 16px;font-weight:600;border:1px solid currentColor;background:var(--panel)}
@@ -232,13 +236,17 @@ function evalPlan(plan, dir, p) {
   else if (e.type !== 'market') { lo = hi = Number(e.price); }
   const ref = e.type === 'market' ? p : (buy ? hi : lo);
   const out = {ref, slDist: ref != null ? Math.abs(ref - plan.sl) : null};
-  if (p == null) return {...out, label: 'Waiting for price', tone: 'mute'};
-  if (buy ? p <= plan.sl : p >= plan.sl) return {...out, label: 'Price is beyond the stop-loss: setup void', tone: 'down'};
-  if (buy ? p >= plan.tp1 : p <= plan.tp1) return {...out, label: 'Price is past TP1: don’t chase. Enter only if price comes back to the entry zone.', tone: 'warn'};
-  if (e.type === 'market') return {...out, label: 'Valid at current price', tone: 'up'};
-  if (p >= lo && p <= hi) return {...out, label: 'Price is in the entry zone now', tone: 'up'};
+  const V = buy ? 'Buy' : 'Sell', zone = entryText(e);
+  if (p == null) return {...out, label: 'Waiting for price', tone: 'mute', order: `${V} limit at ${zone}`};
+  if (buy ? p <= plan.sl : p >= plan.sl) return {...out, label: 'Price is beyond the stop-loss: setup void', tone: 'down', order: 'No trade: setup void', none: true};
+  if (buy ? p >= plan.tp1 : p <= plan.tp1) return {...out, label: 'Price is past TP1: don’t chase. Enter only if price comes back to the entry zone.', tone: 'warn', order: `Don’t chase. ${V} limit at ${zone} only`};
+  if (e.type === 'market') return {...out, label: 'Valid at current price', tone: 'up', order: `${V} now at market`};
+  if (p >= lo && p <= hi) return {...out, label: 'Price is in the entry zone now', tone: 'up', order: `${V} now at market (in zone)`};
   const d = p > hi ? p - hi : lo - p;
-  return {...out, label: `Waiting: ${fmt(d)} away from entry`, tone: 'gold'};
+  // Price already on the better side of the zone (but not past SL): entering now is still valid
+  const better = buy ? p < lo : p > hi;
+  return {...out, label: `Waiting: ${fmt(d)} away from entry`, tone: 'gold',
+          order: better ? `${V} now, or ${V.toLowerCase()} limit at ${zone}` : `Place a ${V.toLowerCase()} limit at ${zone}`};
 }
 function sizing(slDist, riskPct, entry) {
   const pr = profile, rate = pr.currency === 'IDR' ? (pr.rate || 10000) : 1;
@@ -297,7 +305,11 @@ function render() {
     const raw = active.plans && active.plans[pr.style];
     const dir = (raw && raw.direction) || active.direction;
     const plan = adj(raw, dir);
-    h += `<h2>${dirPill(dir)} ${esc(active.name)}</h2><p class="sm">${esc(active.summary)}</p>`;
+    const stTop = plan && dir !== 'wait' ? evalPlan(plan, dir, price) : null;
+    const act = !stTop || stTop.none ? 'none' : dir;
+    h += `<div class="action a-${act}"><b>${act === 'buy' ? 'BUY' : act === 'sell' ? 'SELL' : 'NO TRADE'}</b><span>${esc(stTop ? stTop.order : 'Wait for the next update')}</span></div>
+    <p class="sm mute" style="margin:0">Scenario: ${esc(active.name)} (${esc(whenText(active.when))})</p><p class="sm">${esc(active.summary)}</p>
+    ${plan && plan.why ? `<p class="sm"><b>Why ${esc(dir)}:</b> ${esc(plan.why)}</p>` : ''}`;
     if (!plan || dir === 'wait') h += `<p class="banner t-mute">This file has no ${esc(STYLES[pr.style].toLowerCase())} setup for this scenario. Check the next update.</p>`;
     else {
       const st = evalPlan(plan, dir, price);
